@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17                                                                         # estable. Usar 16 o 17.
+    container_name: lab01_Sakila_postgres
+    environment:
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_USER: "postgres"
+      POSTGRES_DB: "sakila"
+    ports:
+      - "5432:5432"
+    volumes:
+      # Nombre del volume de persistencia
+      - pg_data:/var/lib/postgresql/data                                                     # Sin esto PostgreSQL no persiste nada.
+      # Scripts iniciales
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sakila"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s                      
+  web:
+    build: ./web
+    container_name: lab01_Sakila_web
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+
+
